@@ -46,7 +46,7 @@
         <a href="/plugins/">Plugins</a>
         <a href="/status/">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/LicoLand/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
@@ -86,8 +86,8 @@
           <p>All privileged material lives in a private directory passed with <code>--dir</code>; nothing private is tracked in the repository.</p>
 
           <h2 id="the-go-station">The Go Station binary</h2>
-          <p>The <a href="https://github.com/LicoLand/BadTower">BadTower repository</a> builds a native Station service declared by one strict <code>badtower.station.config.v1</code> file: namespace credentials, transport, health, and metrics listeners. Configuration is explicit, bounded, and fail closed — unknown fields, retired data roots, and non-loopback listeners without explicit allowance stop startup. Credentials are never accepted from argv or environment variables, and loopback listeners with Unix socket transport are the default, so a fresh build cannot expose itself publicly by accident.</p>
-          <p>Setup and operator commands — configuration validation, station key and credential minting, and native HTTP harness commands — are documented in the <a href="https://github.com/LicoLand/BadTower">BadTower repository</a>.</p>
+          <p>The <a href="https://github.com/Sublica/BadTower.js">BadTower repository</a> builds a native Station service declared by one strict <code>badtower.station.config.v1</code> file: namespace credentials, transport, health, and metrics listeners. Configuration is explicit, bounded, and fail closed — unknown fields, retired data roots, and non-loopback listeners without explicit allowance stop startup. Credentials are never accepted from argv or environment variables, and loopback listeners with Unix socket transport are the default, so a fresh build cannot expose itself publicly by accident.</p>
+          <p>Setup and operator commands — configuration validation, station key and credential minting, and native HTTP harness commands — are documented in the <a href="https://github.com/Sublica/BadTower.js">BadTower repository</a>.</p>
           <aside class="note">Production operation is the operator's own work: TLS certificates, access controls, process supervision, backups, and resource isolation are not supplied by either repository. No named hosted Station is claimed to be operating.</aside>
 
           <h2 id="verifying-the-source">Verifying the source</h2>
