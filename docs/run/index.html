@@ -3,16 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Run a Station — BadTower</title>
-    <meta name="description" content="Deploy BadTower.js on Cloudflare Workers or in a container, or run the Go Station binary under a strict fail-closed configuration file.">
+    <title>Run BadTower.js — BadTower</title>
+    <meta name="description" content="Deploy the BadTower.js TypeScript relay on Cloudflare Workers or self-host it with Docker.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/run/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/run/">
-    <meta property="og:title" content="Run a Station — BadTower">
-    <meta property="og:description" content="Deploy BadTower.js on Cloudflare Workers or in a container, or run the Go Station binary under a strict fail-closed configuration file.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:title" content="Run BadTower.js — BadTower">
+    <meta property="og:description" content="Deploy the BadTower.js TypeScript relay on Cloudflare Workers or self-host it with Docker.">
+    <meta property="og:image" content="https://badtower.com/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BadTower. It carries. It never reads. A gold gate separates the two sentences.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://badtower.com/assets/share.png">
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,46 +57,47 @@
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
-          <a href="#badtower-js-on-workers">BadTower.js on Cloudflare Workers</a>
-          <a href="#station-commands">The station operator commands</a>
-          <a href="#the-go-station">The Go Station binary</a>
-          <a href="#verifying-the-source">Verifying the source</a>
+          <a href="#setup">Prepare the source</a>
+          <a href="#badtower-js-on-workers">Cloudflare Workers</a>
+          <a href="#docker">Self-hosted Docker</a>
+          <a href="#station-commands">Operate a station</a>
+          <a href="#verifying-the-source">Check the source</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>Two ways to run a Station</h1>
-          <p class="lede">BadTower.js deploys a permanent-mailbox Station on Cloudflare Workers or a self-hosted container. The Go repository builds a native Station service around a strict configuration file. Both keep private operator material outside the repository.</p>
+          <h1>Run BadTower.js</h1>
+          <p class="lede">Use the same TypeScript source for Cloudflare Workers or a Docker host. Choose one deployment path after setup.</p>
 
-          <h2 id="badtower-js-on-workers">BadTower.js on Cloudflare Workers</h2>
-          <p>Deploy with three steps:</p>
+          <h2 id="setup">Prepare the source</h2>
+          <p>Start with the <a href="https://github.com/Sublica/BadTower.js">BadTower.js repository</a> and Node.js 22 or later. The preview uses a local <a href="https://github.com/Sublica/Pactium">Pactium</a> checkout. Check the relative dependency in <a href="https://github.com/Sublica/BadTower.js/blob/nightly/package.json">package.json</a> before installing.</p>
+          <p>Run these commands from the repository root. Set <code>STATION_DIR</code> to a new private directory outside the checkout.</p>
           <pre><code>npm ci
-          npm run station -- init --dir &lt;private-dir&gt;
-          npm run station -- cloudflare-deploy --dir &lt;private-dir&gt; [--domain &lt;name&gt;]</code></pre>
-          <p><code>init</code> creates the 32-byte station key and <code>.dev.vars</code> in your private directory; <code>cloudflare-deploy</code> uploads that key as the <code>BADTOWER_STATION_KEY</code> secret and deploys the Worker in one step, using your existing wrangler login. A Deploy to Cloudflare Workers button offers the same flow and requires the same secret.</p>
-          <p>Self-hosted is a container path: <code>docker-deploy</code> builds the image on the operator machine for the remote daemon's architecture, streams it over SSH, and runs <code>docker compose up</code> with only compose file, a generated <code>.env</code>, and the secrets — the remote needs Docker only.</p>
+npm run station -- init --dir "$STATION_DIR"
+npm run station -- check-config --dir "$STATION_DIR"</code></pre>
+          <p>Initialization creates the station key, a metrics-only key and the local environment file. Keep this directory private. Reuse it for subsequent deployments.</p>
 
-          <h2 id="station-commands">The <code>station</code> operator commands</h2>
-          <div class="table-wrap"><table>
-          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
-          <tbody>
-          <tr><td><code>init</code></td><td>Creates <code>station.key</code> (32-byte base64url, mode 0600) and <code>.dev.vars</code>; refuses to overwrite.</td></tr>
-          <tr><td><code>invite</code></td><td>Mints a random mailbox id and a <code>btm1</code> credential bound to it; <code>--bind-within</code> caps only the first binding.</td></tr>
-          <tr><td><code>revoke</code></td><td>Sends an offline-HMAC revocation body to <code>/v1/revoke</code>: packets are deleted and the mailbox can never bind again.</td></tr>
-          <tr><td><code>tls</code></td><td>Creates a private CA and server certificate under <code>&lt;dir&gt;/tls/</code> for self-hosted HTTPS.</td></tr>
-          <tr><td><code>cloudflare-deploy</code></td><td>Deploys the Worker, uploading secrets from file rather than argv.</td></tr>
-          <tr><td><code>docker-deploy</code></td><td>Builds, streams, and starts the self-hosted container on a remote Docker host.</td></tr>
-          <tr><td><code>health</code></td><td>Checks a Station's health endpoint.</td></tr>
-          </tbody>
-          </table></div>
-          <p>All privileged material lives in a private directory passed with <code>--dir</code>; nothing private is tracked in the repository.</p>
+          <h2 id="badtower-js-on-workers">Cloudflare Workers</h2>
+          <p>After <a href="#setup">initial setup</a>, sign in with Wrangler. The deploy command reads the keys from the private directory and uploads them as Worker secrets.</p>
+          <pre><code>npm run station -- cloudflare-deploy --dir "$STATION_DIR"</code></pre>
+          <p>Use <code>--name</code> to select a Worker or <code>--domain</code> to bind a custom domain.</p>
 
-          <h2 id="the-go-station">The Go Station binary</h2>
-          <p>The <a href="https://github.com/Sublica/BadTower.js">BadTower repository</a> builds a native Station service declared by one strict <code>badtower.station.config.v1</code> file: namespace credentials, transport, health, and metrics listeners. Configuration is explicit, bounded, and fail closed — unknown fields, retired data roots, and non-loopback listeners without explicit allowance stop startup. Credentials are never accepted from argv or environment variables, and loopback listeners with Unix socket transport are the default, so a fresh build cannot expose itself publicly by accident.</p>
-          <p>Setup and operator commands — configuration validation, station key and credential minting, and native HTTP harness commands — are documented in the <a href="https://github.com/Sublica/BadTower.js">BadTower repository</a>.</p>
-          <aside class="note">Production operation is the operator's own work: TLS certificates, access controls, process supervision, backups, and resource isolation are not supplied by either repository. No named hosted Station is claimed to be operating.</aside>
+          <h2 id="docker">Self-hosted Docker</h2>
+          <p>Complete the <a href="#setup">initial setup</a> and install Docker locally and on the target host. Set <code>SSH_HOST</code> to its SSH destination, <code>SERVER_IP</code> to the server address and <code>LISTEN</code> to the desired <code>IP:PORT</code> binding.</p>
+          <pre><code>npm run station -- tls --dir "$STATION_DIR" --ip "$SERVER_IP"
+npm run station -- docker-deploy --ssh "$SSH_HOST" --dir "$STATION_DIR" --listen "$LISTEN"</code></pre>
+          <p>The CLI builds an image for the remote architecture and transfers it over SSH. Docker Compose runs the Worker with local <code>workerd</code> and persists state in the <code>badtower-state</code> volume.</p>
 
-          <h2 id="verifying-the-source">Verifying the source</h2>
-          <p>The Go repository's routine closure is <code>go test -race ./...</code>, <code>go vet ./...</code>, <code>go build ./...</code>, and a clean <code>gofmt -l</code>. BadTower.js runs <code>npm run check</code>: typecheck, script lint, generated-type check, vitest, and a wrangler dry-run.</p>
+          <h2 id="station-commands">Operate a station</h2>
+          <p>Use <code>npm run station -- &lt;command&gt;</code> with the options in the <a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/OPERATIONS.md">operations guide</a>.</p>
+          <dl>
+            <dt>invite</dt><dd>Issue a mailbox invitation with a first-binding deadline.</dd>
+            <dt>health</dt><dd>Check the station’s liveness endpoint.</dd>
+            <dt>metrics</dt><dd>Read aggregate usage counters.</dd>
+            <dt>revoke</dt><dd>Permanently disable a mailbox and delete its packets.</dd>
+          </dl>
+
+          <h2 id="verifying-the-source">Check the source</h2>
+          <p>Run <code>npm run check</code> for the repository checks and Wrangler dry run. See <a href="/status/">project status</a> for verification scope and release information.</p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/trust/"><span>Previous</span><strong>Trust</strong></a>

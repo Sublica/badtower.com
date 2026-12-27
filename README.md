@@ -1,12 +1,9 @@
 # badtower.com
 
-Updated: 2026-11-16
-
 Public product website for BadTower, a protocol-neutral communication Station
-that stays untrusted by design. This repository owns only the website. Product
-facts remain owned by the [BadTower](https://github.com/Sublica/BadTower.js) and
-[BadTower.js](https://github.com/Sublica/BadTower.js) repositories; the site
-summarizes and links to them.
+that stays untrusted by design. This repository owns only the website. The source of truth
+for the TypeScript implementation is [BadTower.js](https://github.com/Sublica/BadTower.js).
+Cloudflare Workers and self-hosted Docker run the same implementation.
 
 ## Current state
 
@@ -25,16 +22,18 @@ the main branch; serve it locally with any static HTTP server:
 
     python3 -m http.server 4173 --directory docs
 
-Navigation, links, and copy work without JavaScript. The field of towers on
-the home page is drawn by script; its motion follows the reduced-motion
-preference and the page's pause control.
+Navigation, links, and copy work without JavaScript. A brief prompt invites
+visitors to press the diamond to open the star gate. Press it again to
+close it. The footer pause control and reduced-motion preference switch
+between the two states instantly. The delivery section summarises the
+four mailbox operations and links to the full contract.
 
 ## Verify
 
     python3 tools/check_site.py
 
 The check validates local targets, fragments, symbol references, canonical
-metadata, crawler files, and the custom-domain binding.
+metadata, the social preview image, crawler files, and the custom-domain binding.
 
 ## Documentation
 

@@ -3,16 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Why you should not trust the tower — BadTower</title>
-    <meta name="description" content="A Station Signal never proves identity, receipt, or effect. Observation must not expose payloads, identifiers, credentials, or runtime state.">
+    <title>Trust and delivery — BadTower</title>
+    <meta name="description" content="What BadTower.js can report, what clients must verify and which information the relay handles.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/trust/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/trust/">
-    <meta property="og:title" content="Why you should not trust the tower — BadTower">
-    <meta property="og:description" content="A Station Signal never proves identity, receipt, or effect. Observation must not expose payloads, identifiers, credentials, or runtime state.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:title" content="Trust and delivery — BadTower">
+    <meta property="og:description" content="What BadTower.js can report, what clients must verify and which information the relay handles.">
+    <meta property="og:image" content="https://badtower.com/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BadTower. It carries. It never reads. A gold gate separates the two sentences.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://badtower.com/assets/share.png">
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,42 +57,29 @@
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
-          <a href="#signals-prove-nothing">A Station Signal never proves what matters to you</a>
+          <a href="#signals-prove-nothing">What the relay can report</a>
           <a href="#observation-stays-blind">Station metrics</a>
-          <a href="#opaque-means-opaque">"Opaque" means the Station cannot read the payload</a>
-          <a href="#admission">Admission is invitation-gated in BadTower.js</a>
+          <a href="#opaque-means-opaque">What the station sees</a>
+          <a href="#admission">Mailbox invitations</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>Why you should not trust the tower</h1>
-          <p class="lede">BadTower provides bounded transport behavior without becoming an endpoint, identity, cryptographic, protocol, topology, governance, execution, or final-delivery authority. Every deployment remains untrusted from an endpoint's perspective.</p>
+          <h1>Trust and delivery</h1>
+          <p class="lede">An accepted packet and a delivered message are two different events.</p>
 
-          <h2 id="signals-prove-nothing">A Station Signal never proves what matters to you</h2>
-          <p>Any reservation result, admission result, claim, time, capacity state, settlement, health, or delivery statement produced by a Station is a Station Signal. Its trust meaning belongs to the caller's own protocol and endpoint model — never to the Station. A Station Signal can guide service-local retry or operation, but it cannot prove:</p>
-          <ul>
-          <li>peer identity,</li>
-          <li>authenticity,</li>
-          <li>integrity,</li>
-          <li>freshness,</li>
-          <li>replay rejection,</li>
-          <li>user approval,</li>
-          <li>endpoint receipt,</li>
-          <li>task completion,</li>
-          <li>tool effect, or</li>
-          <li>business acknowledgement.</li>
-          </ul>
-          <p>Settlement is not an endpoint receipt. Readiness is not endpoint reachability. Delivery statements are not delivery evidence.</p>
+          <h2 id="signals-prove-nothing">What the relay can report</h2>
+          <p>The station can report a reservation, an accepted packet, available capacity or a settlement. Clients can use those responses to decide when to retry. A settlement says the relay processed a deletion request.</p>
+          <p>Verify the sender, message integrity and freshness at the endpoint. The relay cannot prove that someone read a message, approved a request or completed a task.</p>
 
           <h2 id="observation-stays-blind">Station metrics</h2>
-          <p>Station metrics use a bounded set of low-cardinality labels. Package and plugin verification receipts list the public identity, version, digest, byte count, and verification key ID.</p>
+          <p>Operators can read aggregate counters at <code>GET /v1/metrics</code> with a station or metrics-only key. The labels describe operation, direction and plan. They omit mailbox identifiers, delivery handles and packet contents.</p>
 
-          <h2 id="opaque-means-opaque">"Opaque" means the Station cannot read the payload</h2>
-          <p>In the Go Station, the Core treats Transport Unit payloads as opaque bytes: public and persistent schemas contain no protocol, endpoint, or product-specific field, and a plugin may parse the minimum external surface it owns without transferring that meaning into Core. In BadTower.js the Worker routes 32-byte delivery handles to mailboxes and never sees plaintext, identities, sessions, or sizes beyond packet bytes — the bound subject is one fixed-size opaque identifier, and the core does not know it is an Ed25519 key.</p>
-          <p>Endpoints therefore keep their own trust work: keys, encryption and decryption, identity proof, approval, replay decisions, local effects, and final evidence all stay outside BadTower's ownership. Every client treats Station Signals according to its own trust model.</p>
+          <h2 id="opaque-means-opaque">What the station sees</h2>
+          <p>BadTower.js routes a mailbox packet using a 32-byte delivery handle. The relay processes packet bytes and their length. The endpoints encrypt the content and retain the keys needed to read it.</p>
 
-          <h2 id="admission">Admission is invitation-gated in BadTower.js</h2>
-          <p>A mailbox exists only after the first valid <code>btm1</code> admission credential binds. Credentials are minted offline by the operator's <code>station</code> tooling; the credential's <code>notAfter</code> bounds only the first binding, after which a bound subject stays admitted until revocation. The only operator endpoint on the Station itself is <code>POST /v1/revoke</code>, which verifies a fixed-size offline-HMAC body — there is no operator service or account surface.</p>
-          <aside class="note">Honest reading: these are design properties of the transport boundary, not a hosted-service guarantee, certification, or proof that any particular Station is operated honestly. No named public Station is claimed to exist.</aside>
+          <h2 id="admission">Mailbox invitations</h2>
+          <p>The operator issues a <code>btm1</code> credential offline. Its deadline applies to the first binding. Once bound, the mailbox remains active until revocation.</p>
+          <p>Revocation permanently closes the mailbox and removes its stored packets. See the <a href="/contract/">native contract</a> for the exact operations.</p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/contract/"><span>Previous</span><strong>Contract</strong></a>

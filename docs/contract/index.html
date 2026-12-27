@@ -3,16 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>The Native Station Contract — BadTower</title>
-    <meta name="description" content="Reserve, Submit, Claim, and Settle over opaque Transport Units, plus bounded health, capacity, and graceful shutdown — usable with no plugin.">
+    <title>Native HTTP contract — BadTower</title>
+    <meta name="description" content="Use the BadTower.js native HTTP contract to reserve a mailbox, submit, claim and settle packets, and check capacity and version.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/contract/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/contract/">
-    <meta property="og:title" content="The Native Station Contract — BadTower">
-    <meta property="og:description" content="Reserve, Submit, Claim, and Settle over opaque Transport Units, plus bounded health, capacity, and graceful shutdown — usable with no plugin.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:title" content="Native HTTP contract — BadTower">
+    <meta property="og:description" content="Use the BadTower.js native HTTP contract to reserve a mailbox, submit, claim and settle packets, and check capacity and version.">
+    <meta property="og:image" content="https://badtower.com/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BadTower. It carries. It never reads. A gold gate separates the two sentences.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://badtower.com/assets/share.png">
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -56,45 +61,45 @@
           <a href="#submit">Submit</a>
           <a href="#claim">Claim</a>
           <a href="#settle">Settle</a>
-          <a href="#health-capacity-shutdown">Health, capacity, and shutdown</a>
-          <a href="#native-binding">The native HTTP mailbox binding</a>
-          <a href="#failure-semantics">Failure semantics</a>
+          <a href="#health-capacity-shutdown">Health, capacity and version</a>
+          <a href="#native-binding">HTTP endpoints</a>
+          <a href="#failure-semantics">Failure handling</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>Four verbs and a capacity answer</h1>
-          <p class="lede">The Native Station Contract is the versioned, protocol-neutral BadTower service contract: Reserve, Submit, Claim, Settle, health, capacity, and graceful shutdown. It is directly usable with no protocol plugin.</p>
+          <h1>Native HTTP contract</h1>
+          <p class="lede">BadTower.js implements contract 1.0. Clients can use the four mailbox operations directly, without a protocol plugin.</p>
 
-          <h2 id="reserve">Reserve — bind a mailbox to one opaque subject</h2>
-          <p>The first successful Reserve binds a 16-byte opaque mailbox identifier permanently to one opaque subject. The admission credential's bind deadline (<code>notAfter</code>) caps only that first binding and does not expire an existing binding; once bound, the subject stays admitted until revocation.</p>
+          <h2 id="reserve">Reserve</h2>
+          <p>The first reservation binds a 16-byte mailbox identifier to one 32-byte opaque subject. Repeating the reservation for that subject is idempotent. A different subject cannot take over the mailbox.</p>
+          <p>The invitation deadline applies to the first binding. After that, admission lasts until revocation.</p>
 
-          <h2 id="submit">Submit — opaque packets under capacity bounds</h2>
-          <p>Submit stores one opaque packet routed by a 32-byte delivery handle and assigns a monotonic sequence number. The Core never interprets the payload bytes. If the sender is revoked, the destination is unavailable, or the packet would exceed the mailbox capacity, the Station refuses the packet without evicting older stored packets.</p>
+          <h2 id="submit">Submit</h2>
+          <p>Submit a packet with a 32-byte delivery handle. The first 16 bytes select the destination mailbox. The station assigns each stored packet a sequence number.</p>
+          <p>If the mailbox is full, the station refuses the new packet and keeps older packets in place.</p>
 
-          <h2 id="claim">Claim — a bounded ordered batch</h2>
-          <p>Claim reads a bounded, ordered batch of unsettled packets in sequence order without a lease or TTL. Delivery is at-least-once: claimed-but-unsettled packets replay in sequence order on the next claim, and the caller passes its in-flight sequences as an exclude list.</p>
+          <h2 id="claim">Claim</h2>
+          <p>Claim up to 16 unsettled packets in order. Include sequence numbers still in flight to exclude them from the batch. Claimed packets can reappear until settled.</p>
 
-          <h2 id="settle">Settle — idempotent deletion and revocation</h2>
-          <p>Settle is an idempotent native instruction to delete stored packets by sequence number; repeating a sequence frees storage only once. Revocation deletes all stored packets for the mailbox and leaves a durable tombstone so the mailbox can never bind again.</p>
-          <aside class="note">Both BadTower (Go) and BadTower.js store undelivered packets without a TTL or lease: a stored packet leaves only on the recipient's settle or on operator revocation.</aside>
+          <h2 id="settle">Settle</h2>
+          <p>Settle deletes the selected packets by sequence number. Repeating the request frees space only once. Undelivered packets have no expiry timer.</p>
+          <p>Operator revocation clears every packet in the mailbox and permanently prevents a new binding.</p>
 
-          <h2 id="health-capacity-shutdown">Health, capacity, and shutdown</h2>
-          <p>The contract also covers bounded health, capacity, and graceful-shutdown behavior. Both implementations expose an unauthenticated <code>GET /healthz</code> liveness route and a <code>GET /v1/native/capacity</code> endpoint returning capacity and stored-byte counts, and the Go Station drains active HTTP work cleanly on shutdown.</p>
+          <h2 id="health-capacity-shutdown">Health, capacity and version</h2>
+          <p><code>GET /healthz</code> reports liveness. <code>GET /v1/native/capacity</code> returns the mailbox capacity and database size in bytes. <code>GET /v1/native/version</code> returns the contract version and requires admission but no mailbox binding.</p>
 
-          <h2 id="native-binding">The native HTTP mailbox binding</h2>
-          <p>Both BadTower (Go, over TCP+TLS or a mode-0600 Unix socket) and BadTower.js (Cloudflare Workers or local workerd) serve the native mailbox contract over HTTP at fixed paths with an offline-minted bearer admission credential:</p>
-          <pre><code>Authorization: Bearer btm1.&lt;…&gt;
-          POST /v1/native/reserve   — bind the mailbox to one opaque subject
-          POST /v1/native/submit    — handle(32) ‖ packet, routes by the handle
-          POST /v1/native/claim     — replay ordered units, excluding in-flight
-          POST /v1/native/settle    — delete settled packets
-          GET  /v1/native/capacity  — capacityBytes ‖ databaseBytes
-          POST /v1/revoke           — offline-HMAC revocation, idempotent
-          GET  /healthz             — unauthenticated liveness</code></pre>
-          <p>Bodies are <code>application/octet-stream</code>; no response carries error text.</p>
+          <h2 id="native-binding">HTTP endpoints</h2>
+          <p>The native routes use a <code>btm1</code> bearer credential and binary <code>application/octet-stream</code> bodies. Recipient operations use the transport that bound the mailbox.</p>
+          <pre><code>POST /v1/native/reserve
+POST /v1/native/submit
+POST /v1/native/claim
+POST /v1/native/settle
+GET  /v1/native/capacity
+GET  /v1/native/version</code></pre>
+          <p>The operator uses the separate <code>POST /v1/revoke</code> route for revocation. See the <a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/API.md">API reference</a> for request formats and response codes.</p>
 
-          <h2 id="failure-semantics">Failure semantics</h2>
-          <p>The Station fails closed on invalid configuration, unrecognized store identity, authentication failure, revoked senders or destinations, malformed fixed-width bodies, and mailbox capacity exhaustion. Submit outcomes are explicit: accepted, rejected, or transient, with a small fixed set of reason classes.</p>
+          <h2 id="failure-semantics">Failure handling</h2>
+          <p>The station refuses invalid credentials, revoked mailboxes and malformed requests. A submission can be accepted, rejected or temporarily unavailable. Check the outcome and reason before retrying.</p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/station/"><span>Previous</span><strong>Station</strong></a>
