@@ -46,14 +46,14 @@
         <a href="/plugins/">Plugins</a>
         <a href="/status/">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/LicoLand/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
           <a href="#signals-prove-nothing">A Station Signal never proves what matters to you</a>
-          <a href="#observation-stays-blind">Observation must not expose you</a>
+          <a href="#observation-stays-blind">Station metrics</a>
           <a href="#opaque-means-opaque">"Opaque" means the Station cannot read the payload</a>
           <a href="#admission">Admission is invitation-gated in BadTower.js</a>
       </nav>
@@ -78,8 +78,8 @@
           </ul>
           <p>Settlement is not an endpoint receipt. Readiness is not endpoint reachability. Delivery statements are not delivery evidence.</p>
 
-          <h2 id="observation-stays-blind">Observation must not expose you</h2>
-          <p>Station observation is bounded, low-cardinality, and privacy-minimal. It must not expose payloads, ciphertext, endpoint identifiers, protocol content, keys, credentials, private addresses, machine identity, or raw runtime state. Package and plugin verification receipts likewise carry only public identity, version, digest, byte count, and verification key ID.</p>
+          <h2 id="observation-stays-blind">Station metrics</h2>
+          <p>Station metrics use a bounded set of low-cardinality labels. Package and plugin verification receipts list the public identity, version, digest, byte count, and verification key ID.</p>
 
           <h2 id="opaque-means-opaque">"Opaque" means the Station cannot read the payload</h2>
           <p>In the Go Station, the Core treats Transport Unit payloads as opaque bytes: public and persistent schemas contain no protocol, endpoint, or product-specific field, and a plugin may parse the minimum external surface it owns without transferring that meaning into Core. In BadTower.js the Worker routes 32-byte delivery handles to mailboxes and never sees plaintext, identities, sessions, or sizes beyond packet bytes — the bound subject is one fixed-size opaque identifier, and the core does not know it is an Ed25519 key.</p>

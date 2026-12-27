@@ -4,8 +4,8 @@ Updated: 2026-11-16
 
 Public product website for BadTower, a protocol-neutral communication Station
 that stays untrusted by design. This repository owns only the website. Product
-facts remain owned by the [BadTower](https://github.com/LicoLand/BadTower) and
-[BadTower.js](https://github.com/LicoLand/BadTower.js) repositories; the site
+facts remain owned by the [BadTower](https://github.com/Sublica/BadTower.js) and
+[BadTower.js](https://github.com/Sublica/BadTower.js) repositories; the site
 summarizes and links to them.
 
 ## Current state
