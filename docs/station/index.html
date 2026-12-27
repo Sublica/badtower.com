@@ -3,16 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>What a Station is — BadTower</title>
-    <meta name="description" content="BadTower is LicoLand&#x27;s Service Layer: one pure, protocol-neutral communication Station. Its native communication capability is the product.">
+    <title>What is a station? — BadTower</title>
+    <meta name="description" content="How BadTower.js stores and relays encrypted messages between clients that connect at different times.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/station/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/station/">
-    <meta property="og:title" content="What a Station is — BadTower">
-    <meta property="og:description" content="BadTower is LicoLand&#x27;s Service Layer: one pure, protocol-neutral communication Station. Its native communication capability is the product.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:title" content="What is a station? — BadTower">
+    <meta property="og:description" content="How BadTower.js stores and relays encrypted messages between clients that connect at different times.">
+    <meta property="og:image" content="https://badtower.com/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BadTower. It carries. It never reads. A gold gate separates the two sentences.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://badtower.com/assets/share.png">
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,42 +57,30 @@
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
-          <a href="#what-a-station-is">What a Station is</a>
-          <a href="#core-ownership">Station Core owns the station, not the meaning</a>
-          <a href="#deliberately-not">What a Station deliberately is not</a>
+          <a href="#what-a-station-is">Mailboxes and messages</a>
+          <a href="#core-ownership">Inside BadTower.js</a>
+          <a href="#deliberately-not">What stays on the device</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>A Station carries opaque bytes and nothing else</h1>
-          <p class="lede">BadTower is LicoLand's Service Layer: one pure, protocol-neutral communication Station. Its native communication capability is the product.</p>
+          <h1>What is a station?</h1>
+          <p class="lede">A station holds encrypted messages for devices that come online at different times. <a href="https://github.com/Sublica/BadTower.js">BadTower.js</a> is the TypeScript implementation of BadTower.</p>
 
-          <h2 id="what-a-station-is">What a Station is</h2>
-          <p>A Station is one logical, independently operated BadTower Service Layer boundary realized by a single-node Station Instance. Clients and endpoints use it to move opaque Transport Units between opaque mailboxes under a small versioned contract.</p>
+          <h2 id="what-a-station-is">Mailboxes and messages</h2>
+          <p>An operator issues an invitation. The first successful reservation binds a mailbox to one opaque identifier. Senders use a delivery handle to leave packets there.</p>
+          <p>The recipient collects packets in sequence order. Until the recipient settles a packet, the station can return it again. Revoking a mailbox removes its stored packets permanently.</p>
+          <p><a href="/contract/">Read the native HTTP contract</a></p>
+
+          <h2 id="core-ownership">Inside BadTower.js</h2>
           <dl>
-          <dt>Service Layer</dt><dd>The organizational layer owned by BadTower. It provides native, bounded communication-station behavior and infrastructure; external protocol meaning and endpoint trust remain outside it.</dd>
-          <dt>Station Core</dt><dd>The single BadTower runtime that directly implements the Native Station Contract, durable opaque transport, admission, capacity bounds, health, packaging, and single-node operation.</dd>
-          <dt>Native Station Contract</dt><dd>The versioned, protocol-neutral service contract for Reserve, Submit, Claim, Settle, health, capacity, and graceful shutdown. It is directly usable without a protocol plugin.</dd>
-          <dt>Station Instance</dt><dd>One independently startable, durable, recoverable, and packaged Station Core node with no required protocol plugin.</dd>
-          <dt>Mailbox</dt><dd>A destination identified by a 16-byte opaque identifier bound to one opaque subject on first Reserve, and permanently cleared on revocation.</dd>
-          <dt>Transport Unit</dt><dd>An opaque packet routed by a handle. The Station assigns a monotonic sequence number and stores the packet until settlement or revocation; Core does not interpret the bytes.</dd>
-          <dt>Delivery Claim</dt><dd>A bounded read of unsettled packets in sequence order, excluding caller-specified in-flight sequences.</dd>
-          <dt>Settlement</dt><dd>An idempotent native instruction to delete stored packets by sequence number.</dd>
-          <dt>Station Signal</dt><dd>Any reservation result, admission result, claim, capacity state, settlement, health, or delivery statement produced by a Station. Its trust meaning belongs to the caller's own protocol and endpoint model.</dd>
-          <dt>Protocol Compatibility Plugin</dt><dd>An optional external process that implements one exact external protocol contract and maps it to the Native Station Contract. Absent by default.</dd>
+            <dt>Station core</dt><dd>Checks invitations, stores packets, limits capacity and serves the native HTTP API. It also provides a Pactium-backed store for encrypted room data.</dd>
+            <dt>Cordinary plugin</dt><dd>Handles the <a href="/plugins/">mailbox and room WebSocket protocols</a> through the core’s API.</dd>
+            <dt>Station app</dt><dd>Combines the packages in one Worker. Each mailbox and room has its own Durable Object.</dd>
           </dl>
 
-          <h2 id="core-ownership">Station Core owns the station, not the meaning</h2>
-          <p>The Station Core owns its process lifecycle, strict configuration, liveness, readiness, graceful shutdown, and deterministic package; the Native Station Contract and direct native client behavior; opaque mailbox identifiers, subject bindings, handles, stored packets, sequence numbers, and revocation tombstones; per-mailbox capacity, packet size, and claim limits; and single-node durability and service-local failure reporting.</p>
-          <p>The Core's public and persistent schemas contain no agent, task, tool, resource, prompt, session, federation, external wire, protocol lifecycle, endpoint identity, or product-specific field.</p>
-
-          <h2 id="deliberately-not">What a Station deliberately is not</h2>
-          <ul>
-          <li>Not an endpoint trust layer or external protocol authority.</li>
-          <li>Not a container for external protocols such as Cordinary — compatibility listeners stay outside Core as optional external processes.</li>
-          <li>Not a federation, agent network, or multi-station fleet.</li>
-          <li>Not an owner of endpoint keys, encryption, plaintext, identity proof, approval, replay decisions, or final endpoint evidence.</li>
-          </ul>
-          <aside class="note">Both repositories provide single-node Station implementations in source with no hosted-service claim. See <a href="/status/">Where BadTower stands</a>.</aside>
+          <h2 id="deliberately-not">What stays on the device</h2>
+          <p>Clients encrypt and decrypt messages, verify identities and decide which acknowledgements to trust. A station can report that it stored a packet. That alone cannot establish that the recipient read it.</p>
+          <p><a href="/trust/">How to interpret station responses</a></p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/contract/"><span>Next</span><strong>Contract</strong></a>

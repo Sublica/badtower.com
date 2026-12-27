@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#0b0a08"/>
-  <path d="M18 12h7v7h4v-7h6v7h4v-7h7v15l-4 3v20h4v8H18v-8h4V30l-4-3Z" fill="#ffc72e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BadTower · 星门">
+  <rect width="64" height="64" rx="14" fill="#0b0a08"/>
+  <g fill="#ffc72e">
+    <path d="M9 12h6v5h5v-5h6v8a13.416407865 13.416407865 0 0 0 0 24v8H9v-4l3.5-4V28L9 24.5Z"/>
+    <path transform="translate(64 0) scale(-1 1)" d="M9 12h6v5h5v-5h6v8a13.416407865 13.416407865 0 0 0 0 24v8H9v-4l3.5-4V28L9 24.5Z"/>
+  </g>
+  <path fill="#ffe589" d="M32 22.5 C33.4 27.5 36.5 30.6 41.5 32 C36.5 33.4 33.4 36.5 32 41.5 C30.6 36.5 27.5 33.4 22.5 32 C27.5 30.6 30.6 27.5 32 22.5Z"/>
 </svg>

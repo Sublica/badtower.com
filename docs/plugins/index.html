@@ -3,16 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Protocol plugins live outside the tower — BadTower</title>
-    <meta name="description" content="Protocol Compatibility Plugins are external processes with their own listeners, state, and budgets. The Core never loads or supervises them.">
+    <title>Cordinary plugin — BadTower</title>
+    <meta name="description" content="BadTower.js serves Cordinary mailboxes and rooms over WebSockets alongside its native HTTP API.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/plugins/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/plugins/">
-    <meta property="og:title" content="Protocol plugins live outside the tower — BadTower">
-    <meta property="og:description" content="Protocol Compatibility Plugins are external processes with their own listeners, state, and budgets. The Core never loads or supervises them.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:title" content="Cordinary plugin — BadTower">
+    <meta property="og:description" content="BadTower.js serves Cordinary mailboxes and rooms over WebSockets alongside its native HTTP API.">
+    <meta property="og:image" content="https://badtower.com/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BadTower. It carries. It never reads. A gold gate separates the two sentences.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://badtower.com/assets/share.png">
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,32 +57,31 @@
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
-          <a href="#the-external-process-model">The external-process model</a>
-          <a href="#cordinary">The Cordinary plugin, in both repositories</a>
-          <a href="#no-translation">Cross-protocol translation is rejected</a>
+          <a href="#the-external-process-model">How it fits</a>
+          <a href="#cordinary">Mailbox connections</a>
+          <a href="#rooms">Room connections</a>
+          <a href="#no-translation">Choosing a transport</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>Protocol plugins live outside the tower</h1>
-          <p class="lede">A Protocol Compatibility Plugin is an optional external process that implements one exact external protocol contract and maps it to the Native Station Contract. The Station Core remains complete and useful when every plugin is absent.</p>
+          <h1>Cordinary plugin</h1>
+          <p class="lede">The plugin connects Cordinary clients to BadTower.js over WebSockets. Native HTTP clients can use the station directly.</p>
 
-          <h2 id="the-external-process-model">The external-process model</h2>
-          <p>Each plugin is separately built, packaged, configured, supervised, versioned, released, supported, and operated, with its own listener, protocol code, optional bounded state, resource budget, metrics, and tests. The Core never discovers, loads, embeds, or supervises plugins; a deployment supervisor owns each plugin process, and the plugin connects as an ordinary scoped native caller.</p>
-          <ul>
-          <li>Core never scans for or loads plugin code, hosts an in-process extension API, registers external protocol names, supervises plugin processes, or stores plugin-specific state.</li>
-          <li>Adding, removing, crashing, saturating, upgrading, rolling back, or retiring one plugin cannot change the Core artifact, the native contract, the persisted schema, or another plugin.</li>
-          <li>A plugin requirement cannot widen the native contract unless the capability independently serves direct native clients and passes Core acceptance.</li>
-          <li>If a protocol feature cannot map safely to the fixed native contract, the plugin owns the missing behavior or rejects support — it cannot make Core protocol-aware.</li>
-          </ul>
+          <h2 id="the-external-process-model">How it fits</h2>
+          <p>The station app combines <code>station-core</code> and <code>plugin-cordinary</code> at build time. The plugin handles WebSocket upgrades, frame formats and connection state. The core manages admission, storage and capacity.</p>
+          <p>The native contract works independently. The core never discovers or loads plugins at runtime.</p>
 
-          <h2 id="cordinary">The Cordinary plugin, in both repositories</h2>
-          <p>In the Go repository, the separately built <code>badtower-cordinary-mailbox</code> process serves Cordinary's <code>cordinary.mailbox.v1</code> WebSocket contract: it verifies <code>btm1</code> upgrade credentials, exchanges closed deterministic-CBOR frames (challenge/hello/ready, send/result, deliver/ack/drained) with Ed25519 hello binding, and forwards the caller's own credential to the native HTTP mailbox contract.</p>
-          <p>In BadTower.js, the <code>cordinary.mailbox.v1</code> WebSocket listener is a replaceable compatibility plugin: it owns its route, subprotocol check, canonical CBOR frame codec, Ed25519 device-key handshake, and close codes, and drives the core store API without reaching beneath it.</p>
-          <p>BadTower alone owns any Cordinary adaptation it ships. Cordinary develops and verifies its Protocol Layer independently and owes BadTower no adapter, fixture, test, package, release, support, runner, or receipt.</p>
-          <aside class="note">Both Cordinary mailbox adapters are candidate source implementations and are not claimed as production-admitted or hosted services.</aside>
+          <h2 id="cordinary">Mailbox connections</h2>
+          <p>Connect to <code>/v1/mailbox</code> with the <code>cordinary.mailbox.v1</code> subprotocol. After the handshake, a client can send messages, receive queued packets and acknowledge delivery.</p>
+          <p>The listener handles the device handshake, deterministic CBOR frames and close codes. It accesses the mailbox through the core’s published API.</p>
 
-          <h2 id="no-translation">Cross-protocol translation is rejected</h2>
-          <p>No implicit translation or shared protocol state belongs in the Core or between plugins. Each plugin maps one exact external contract; there is no generic protocol bridge.</p>
+          <h2 id="rooms">Room connections</h2>
+          <p>Connect to <code>/v1/rooms/&lt;roomId64Hex&gt;</code> with the <code>cordinary.room.v1</code> subprotocol. Clients can append encrypted events, catch up on missed events and submit encrypted snapshots.</p>
+          <p>The core stores the room data with Pactium. The endpoints retain the keys used to read the content.</p>
+
+          <h2 id="no-translation">Choosing a transport</h2>
+          <p>Use the transport that bound the mailbox for recipient operations. The plugin does not translate messages between arbitrary protocols.</p>
+          <p><a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/API.md">Frame formats and API reference</a></p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/run/"><span>Previous</span><strong>Run</strong></a>

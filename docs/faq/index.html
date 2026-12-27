@@ -3,16 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Questions a newcomer asks — BadTower</title>
-    <meta name="description" content="Is there a hosted Station? Can the operator read my messages? Do I need Cordinary? Honest answers from the product documentation.">
+    <title>Frequently asked questions — BadTower</title>
+    <meta name="description" content="Answers about BadTower.js, running a station, message storage, trust and Cordinary connections.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/faq/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/faq/">
-    <meta property="og:title" content="Questions a newcomer asks — BadTower">
-    <meta property="og:description" content="Is there a hosted Station? Can the operator read my messages? Do I need Cordinary? Honest answers from the product documentation.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:title" content="Frequently asked questions — BadTower">
+    <meta property="og:description" content="Answers about BadTower.js, running a station, message storage, trust and Cordinary connections.">
+    <meta property="og:image" content="https://badtower.com/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BadTower. It carries. It never reads. A gold gate separates the two sentences.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://badtower.com/assets/share.png">
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,51 +57,51 @@
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
-          <a href="#hosted">Is there a hosted BadTower I can use?</a>
-          <a href="#read-messages">Can the Station operator read my messages?</a>
-          <a href="#why-bad">Why is it called “BadTower”?</a>
-          <a href="#need-cordinary">Do I need Cordinary to use a Station?</a>
-          <a href="#badtower-vs-js">What is the difference between BadTower and BadTower.js?</a>
-          <a href="#undelivered">What happens to undelivered units?</a>
-          <a href="#plugin-change-core">Can a plugin change the Station Core?</a>
-          <a href="#trust-signals">Can I treat a Station's answers as proof of delivery?</a>
-          <a href="#how-talk">How do clients talk to a Station?</a>
-          <a href="#licence">What licence covers the source?</a>
+          <a href="#badtower-vs-js">What is BadTower.js?</a>
+          <a href="#hosted">Can I use a public station?</a>
+          <a href="#read-messages">Can the relay read messages?</a>
+          <a href="#why-bad">Why “BadTower”?</a>
+          <a href="#need-cordinary">Do I need Cordinary?</a>
+          <a href="#undelivered">Do messages expire?</a>
+          <a href="#plugin-change-core">Can plugins change the core?</a>
+          <a href="#trust-signals">Does acceptance prove delivery?</a>
+          <a href="#how-talk">How do clients connect?</a>
+          <a href="#licence">Which licence applies?</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>Questions a newcomer asks</h1>
-          <p class="lede">Short answers, strictly from the repositories' own documentation. Where the two implementations differ, each answer says which one it describes.</p>
+          <h1>Frequently asked questions</h1>
+          <p class="lede">Start here if you’re choosing a relay or connecting a client.</p>
 
-          <h2 id="hosted">Is there a hosted BadTower I can use?</h2>
-          <p>No. No named hosted BadTower Station, extension service, protocol plugin, or official network is claimed operating. Source availability and a successful local start do not establish hosted operation. Both repositories describe software you run yourself.</p>
+          <h2 id="badtower-vs-js">What is BadTower.js?</h2>
+          <p>BadTower is the project. <a href="https://github.com/Sublica/BadTower.js">BadTower.js</a> is its only maintained implementation, written in TypeScript.</p>
 
-          <h2 id="read-messages">Can the Station operator read my messages?</h2>
-          <p>The Station is designed so it cannot read payloads: the Go Core treats Transport Units as opaque bytes, and the BadTower.js Worker routes 32-byte delivery handles without seeing plaintext, identities, or sessions. That said, every deployment remains untrusted from an endpoint's perspective — endpoints keep keys, encryption, identity proof, and final evidence for themselves. Do not put trust into a Station Signal.</p>
+          <h2 id="hosted">Can I use a public station?</h2>
+          <p>The project offers source for operators. <a href="/run/">Run a station</a> or request an invitation from someone who operates one.</p>
 
-          <h2 id="why-bad">Why is it called “BadTower”?</h2>
-          <p>The name states the posture: treat the Station as untrusted infrastructure. It carries opaque bytes, and a Station Signal never proves identity, receipt, or effect.</p>
+          <h2 id="read-messages">Can the relay read messages?</h2>
+          <p>Clients encrypt messages before sending them. The relay stores and forwards the packet bytes. Keep decryption keys on the endpoints.</p>
 
-          <h2 id="need-cordinary">Do I need Cordinary to use a Station?</h2>
-          <p>No. The Native Station Contract — Reserve, Submit, Claim, Settle, health, capacity, graceful shutdown — is directly usable with no protocol plugin. Cordinary compatibility is provided only through an optional external plugin, never inside Station Core.</p>
+          <h2 id="why-bad">Why “BadTower”?</h2>
+          <p>The name reminds clients to treat the relay as untrusted, even when it appears to work correctly.</p>
 
-          <h2 id="badtower-vs-js">What is the difference between BadTower and BadTower.js?</h2>
-          <p>Two repositories, two implementations of the Station idea. The Go repository builds a single-node native Station service backed by Pebble with an external extension boundary and a separate <code>badtower-cordinary-mailbox</code> process — currently pre-release candidate source. BadTower.js is a permanent-mailbox relay on Cloudflare Workers — one Worker plus one SQLite Durable Object per mailbox — currently in pre-1.0 preview.</p>
+          <h2 id="need-cordinary">Do I need Cordinary?</h2>
+          <p>No. Clients can use the <a href="/contract/">native HTTP contract</a> directly.</p>
 
-          <h2 id="undelivered">What happens to undelivered units?</h2>
-          <p>In both current mailbox implementations, undelivered packets have no TTL or lease: a stored packet remains until the recipient settles it or the operator revokes the mailbox.</p>
+          <h2 id="undelivered">Do messages expire?</h2>
+          <p>Mailbox packets have no expiry timer. They remain until the recipient settles them or the operator revokes the mailbox.</p>
 
-          <h2 id="plugin-change-core">Can a plugin change the Station Core?</h2>
-          <p>No. The Core never discovers, loads, embeds, or supervises plugins. A plugin's absence, crash, overload, upgrade, rollback, or retirement cannot change the Core artifact, the native contract, the persisted schema, or another plugin — and a plugin requirement cannot widen the native contract unless the capability independently serves direct native clients and passes Core acceptance.</p>
+          <h2 id="plugin-change-core">Can plugins change the core?</h2>
+          <p>The station app selects plugins at build time. Plugins use the core’s public API. The core does not load them dynamically.</p>
 
-          <h2 id="trust-signals">Can I treat a Station's answers as proof of delivery?</h2>
-          <p>No. A Station Signal never proves peer identity, authenticity, integrity, freshness, replay rejection, user approval, endpoint receipt, task completion, tool effect, or business acknowledgement. Signals can guide service-local retry or operation; endpoints verify everything that matters in their own protocol.</p>
+          <h2 id="trust-signals">Does acceptance prove delivery?</h2>
+          <p>No. An accepted submission is a response from the station. A recipient acknowledgement must come from the endpoint. See <a href="/trust/">trust and delivery</a>.</p>
 
-          <h2 id="how-talk">How do clients talk to a Station?</h2>
-          <p>Both implementations serve the native HTTP mailbox contract at <code>/v1/native/*</code> (fixed binary bodies under offline-minted <code>btm1</code> credentials) alongside an optional <code>cordinary.mailbox.v1</code> WebSocket compatibility listener. The Go Station runs over TCP+TLS or a Unix socket; BadTower.js runs on Cloudflare Workers or local workerd.</p>
+          <h2 id="how-talk">How do clients connect?</h2>
+          <p>Use HTTP under <code>/v1/native/</code> or a <a href="/plugins/">Cordinary WebSocket</a> for mailboxes or rooms.</p>
 
-          <h2 id="licence">What licence covers the source?</h2>
-          <p>Both repositories are AGPL-3.0-or-later.</p>
+          <h2 id="licence">Which licence applies?</h2>
+          <p>BadTower.js uses <a href="https://github.com/Sublica/BadTower.js/blob/nightly/LICENSE">AGPL-3.0-or-later</a>.</p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/status/"><span>Previous</span><strong>Status</strong></a>
