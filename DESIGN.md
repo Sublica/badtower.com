@@ -52,7 +52,7 @@ The gate is the only gold shape on the cover at rest.
 The delivery section pairs a short headline with four rows of text. On
 narrow screens the rows follow the headline. Three shorter sections cover
 trust, station components and deployment. The two deployment links point to
-separate sections of the BadTower.js guide. Documentation pages use a side list of the page’s
+separate sections of the BadTower guide. Documentation pages use a side list of the page’s
 sections and a single column capped at 46rem.
 
 ## Motion

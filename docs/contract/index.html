@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Native HTTP contract — BadTower</title>
-    <meta name="description" content="Use the BadTower.js native HTTP contract to reserve a mailbox, submit, claim and settle packets, and check capacity and version.">
+    <meta name="description" content="Use the BadTower native HTTP contract to reserve a mailbox, submit, claim and settle packets, and check capacity and version.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/contract/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/contract/">
     <meta property="og:title" content="Native HTTP contract — BadTower">
-    <meta property="og:description" content="Use the BadTower.js native HTTP contract to reserve a mailbox, submit, claim and settle packets, and check capacity and version.">
+    <meta property="og:description" content="Use the BadTower native HTTP contract to reserve a mailbox, submit, claim and settle packets, and check capacity and version.">
     <meta property="og:image" content="https://badtower.com/assets/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -51,7 +51,7 @@
         <a href="/plugins/">Plugins</a>
         <a href="/status/">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
@@ -68,7 +68,7 @@
       <div>
         <article class="doc">
           <h1>Native HTTP contract</h1>
-          <p class="lede">BadTower.js implements contract 1.0. Clients can use the four mailbox operations directly, without a protocol plugin.</p>
+          <p class="lede">BadTower implements contract 1.0. Clients can use the four mailbox operations directly, without a protocol plugin.</p>
 
           <h2 id="reserve">Reserve</h2>
           <p>The first reservation binds a 16-byte mailbox identifier to one 32-byte opaque subject. Repeating the reservation for that subject is idempotent. A different subject cannot take over the mailbox.</p>
@@ -96,7 +96,7 @@ POST /v1/native/claim
 POST /v1/native/settle
 GET  /v1/native/capacity
 GET  /v1/native/version</code></pre>
-          <p>The operator uses the separate <code>POST /v1/revoke</code> route for revocation. See the <a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/API.md">API reference</a> for request formats and response codes.</p>
+          <p>The operator uses the separate <code>POST /v1/revoke</code> route for revocation. See the <a href="https://github.com/Sublica/BadTower/blob/nightly/docs/API.md">API reference</a> for request formats and response codes.</p>
 
           <h2 id="failure-semantics">Failure handling</h2>
           <p>The station refuses invalid credentials, revoked mailboxes and malformed requests. A submission can be accepted, rejected or temporarily unavailable. Check the outcome and reason before retrying.</p>

@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trust and delivery — BadTower</title>
-    <meta name="description" content="What BadTower.js can report, what clients must verify and which information the relay handles.">
+    <meta name="description" content="What BadTower can report, what clients must verify and which information the relay handles.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/trust/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/trust/">
     <meta property="og:title" content="Trust and delivery — BadTower">
-    <meta property="og:description" content="What BadTower.js can report, what clients must verify and which information the relay handles.">
+    <meta property="og:description" content="What BadTower can report, what clients must verify and which information the relay handles.">
     <meta property="og:image" content="https://badtower.com/assets/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -51,7 +51,7 @@
         <a href="/plugins/">Plugins</a>
         <a href="/status/">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
@@ -75,7 +75,7 @@
           <p>Operators can read aggregate counters at <code>GET /v1/metrics</code> with a station or metrics-only key. The labels describe operation, direction and plan. They omit mailbox identifiers, delivery handles and packet contents.</p>
 
           <h2 id="opaque-means-opaque">What the station sees</h2>
-          <p>BadTower.js routes a mailbox packet using a 32-byte delivery handle. The relay processes packet bytes and their length. The endpoints encrypt the content and retain the keys needed to read it.</p>
+          <p>BadTower routes a mailbox packet using a 32-byte delivery handle. The relay processes packet bytes and their length. The endpoints encrypt the content and retain the keys needed to read it.</p>
 
           <h2 id="admission">Mailbox invitations</h2>
           <p>The operator issues a <code>btm1</code> credential offline. Its deadline applies to the first binding. Once bound, the mailbox remains active until revocation.</p>

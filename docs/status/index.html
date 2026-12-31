@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Project status — BadTower</title>
-    <meta name="description" content="BadTower.js source, native API compatibility, verification, release status and support.">
+    <meta name="description" content="BadTower source, native API compatibility, verification, release status and support.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/status/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/status/">
     <meta property="og:title" content="Project status — BadTower">
-    <meta property="og:description" content="BadTower.js source, native API compatibility, verification, release status and support.">
+    <meta property="og:description" content="BadTower source, native API compatibility, verification, release status and support.">
     <meta property="og:image" content="https://badtower.com/assets/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -51,7 +51,7 @@
         <a href="/plugins/">Plugins</a>
         <a href="/status/" aria-current="page">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
@@ -59,7 +59,7 @@
       <nav class="doc-nav" aria-label="On this page">
           <a href="#intent">Scope</a>
           <a href="#implementation">Implementation</a>
-          <a href="#badtower-js">Versions</a>
+          <a href="#badtower">Versions</a>
           <a href="#verification">Verification</a>
           <a href="#release">Release and hosting</a>
           <a href="#support">Support</a>
@@ -67,17 +67,17 @@
       <div>
         <article class="doc">
           <h1>Project status</h1>
-          <p class="lede">BadTower.js is in preview. The source version and the native HTTP contract version describe different things.</p>
+          <p class="lede">BadTower is in preview. The package version and the native HTTP contract version describe different things.</p>
 
           <h2 id="intent">Scope</h2>
           <p>BadTower relays encrypted packets between clients. Operators run their own station on <a href="/run/">Cloudflare Workers or Docker</a>.</p>
 
           <h2 id="implementation">Implementation</h2>
-          <p><a href="https://github.com/Sublica/BadTower.js">BadTower.js</a> is the sole maintained implementation. Its TypeScript packages provide mailbox storage, the native HTTP API, a Pactium-backed room store and the Cordinary WebSocket listeners. The station app brings them together.</p>
+          <p><a href="https://github.com/Sublica/BadTower">BadTower</a> is the maintained TypeScript implementation. Its packages (<code>badtower</code>, <code>@badtower/station-core</code> and <code>@badtower/plugin-cordinary</code>) provide the operator CLI, mailbox storage, the native HTTP API, a Pactium-backed room store and the Cordinary WebSocket listeners. The station app brings them together.</p>
 
-          <h2 id="badtower-js">Versions</h2>
+          <h2 id="badtower">Versions</h2>
           <dl>
-            <dt>Source</dt><dd><code>0.0.0-preview.0</code> in the <a href="https://github.com/Sublica/BadTower.js/blob/nightly/package.json">package manifest</a>.</dd>
+            <dt>Source</dt><dd><code>0.0.0-preview.0</code> in the <a href="https://github.com/Sublica/BadTower/blob/nightly/package.json">package manifest</a>.</dd>
             <dt>Native HTTP</dt><dd>Contract <code>1.0</code>. Query a station with <code>GET /v1/native/version</code>.</dd>
             <dt>WebSockets</dt><dd><code>cordinary.mailbox.v1</code> and <code>cordinary.room.v1</code>.</dd>
           </dl>
@@ -91,7 +91,7 @@
 
           <h2 id="support">Support</h2>
           <p>The documented support scope covers the native contract, the Cordinary mailbox listener, Worker composition, operator CLI and project checks. The room listener is present in source. The preview carries no uptime commitment.</p>
-          <p><a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/STATUS.md">Full implementation and support status</a></p>
+          <p><a href="https://github.com/Sublica/BadTower/blob/nightly/docs/STATUS.md">Full implementation and support status</a></p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/plugins/"><span>Previous</span><strong>Plugins</strong></a>

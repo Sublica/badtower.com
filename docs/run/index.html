@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Run BadTower.js — BadTower</title>
-    <meta name="description" content="Deploy the BadTower.js TypeScript relay on Cloudflare Workers or self-host it with Docker.">
+    <title>Run BadTower — BadTower</title>
+    <meta name="description" content="Install the BadTower CLI from npm or deploy the TypeScript relay on Cloudflare Workers and self-hosted Docker.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/run/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/run/">
-    <meta property="og:title" content="Run BadTower.js — BadTower">
-    <meta property="og:description" content="Deploy the BadTower.js TypeScript relay on Cloudflare Workers or self-host it with Docker.">
+    <meta property="og:title" content="Run BadTower — BadTower">
+    <meta property="og:description" content="Install the BadTower CLI from npm or deploy the TypeScript relay on Cloudflare Workers and self-hosted Docker.">
     <meta property="og:image" content="https://badtower.com/assets/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -51,44 +51,52 @@
         <a href="/plugins/">Plugins</a>
         <a href="/status/">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
     <main id="main" class="doc-shell">
       <nav class="doc-nav" aria-label="On this page">
-          <a href="#setup">Prepare the source</a>
-          <a href="#badtower-js-on-workers">Cloudflare Workers</a>
+          <a href="#setup">Install or build</a>
+          <a href="#badtower-on-workers">Cloudflare Workers</a>
           <a href="#docker">Self-hosted Docker</a>
           <a href="#station-commands">Operate a station</a>
           <a href="#verifying-the-source">Check the source</a>
       </nav>
       <div>
         <article class="doc">
-          <h1>Run BadTower.js</h1>
-          <p class="lede">Use the same TypeScript source for Cloudflare Workers or a Docker host. Choose one deployment path after setup.</p>
+          <h1>Run BadTower</h1>
+          <p class="lede">Install the operator CLI from npm or run from the TypeScript source. Choose Cloudflare Workers or a Docker host after setup.</p>
 
-          <h2 id="setup">Prepare the source</h2>
-          <p>Start with the <a href="https://github.com/Sublica/BadTower.js">BadTower.js repository</a> and Node.js 22 or later. The preview uses a local <a href="https://github.com/Sublica/Pactium">Pactium</a> checkout. Check the relative dependency in <a href="https://github.com/Sublica/BadTower.js/blob/nightly/package.json">package.json</a> before installing.</p>
-          <p>Run these commands from the repository root. Set <code>STATION_DIR</code> to a new private directory outside the checkout.</p>
+          <h2 id="setup">Install or build</h2>
+          <p>Install the published CLI globally with Node.js 22 or later, or invoke commands directly with <code>npx badtower &lt;command&gt;</code>. Set <code>STATION_DIR</code> to a new private directory.</p>
+          <pre><code>npm install -g badtower
+badtower init --dir "$STATION_DIR"
+badtower check-config --dir "$STATION_DIR"</code></pre>
+          <p>To work from a checkout of the <a href="https://github.com/Sublica/BadTower">BadTower repository</a> instead, install dependencies and invoke <code>npm run station</code> from the repository root (see <a href="https://github.com/Sublica/BadTower/blob/nightly/package.json">package.json</a>).</p>
           <pre><code>npm ci
 npm run station -- init --dir "$STATION_DIR"
 npm run station -- check-config --dir "$STATION_DIR"</code></pre>
           <p>Initialization creates the station key, a metrics-only key and the local environment file. Keep this directory private. Reuse it for subsequent deployments.</p>
 
-          <h2 id="badtower-js-on-workers">Cloudflare Workers</h2>
+          <h2 id="badtower-on-workers">Cloudflare Workers</h2>
           <p>After <a href="#setup">initial setup</a>, sign in with Wrangler. The deploy command reads the keys from the private directory and uploads them as Worker secrets.</p>
-          <pre><code>npm run station -- cloudflare-deploy --dir "$STATION_DIR"</code></pre>
+          <pre><code>npx badtower cloudflare-deploy --dir "$STATION_DIR"
+# Or from a source checkout:
+npm run station -- cloudflare-deploy --dir "$STATION_DIR"</code></pre>
           <p>Use <code>--name</code> to select a Worker or <code>--domain</code> to bind a custom domain.</p>
 
           <h2 id="docker">Self-hosted Docker</h2>
           <p>Complete the <a href="#setup">initial setup</a> and install Docker locally and on the target host. Set <code>SSH_HOST</code> to its SSH destination, <code>SERVER_IP</code> to the server address and <code>LISTEN</code> to the desired <code>IP:PORT</code> binding.</p>
-          <pre><code>npm run station -- tls --dir "$STATION_DIR" --ip "$SERVER_IP"
+          <pre><code>npx badtower tls --dir "$STATION_DIR" --ip "$SERVER_IP"
+npx badtower docker-deploy --ssh "$SSH_HOST" --dir "$STATION_DIR" --listen "$LISTEN"
+# Or from a source checkout:
+npm run station -- tls --dir "$STATION_DIR" --ip "$SERVER_IP"
 npm run station -- docker-deploy --ssh "$SSH_HOST" --dir "$STATION_DIR" --listen "$LISTEN"</code></pre>
           <p>The CLI builds an image for the remote architecture and transfers it over SSH. Docker Compose runs the Worker with local <code>workerd</code> and persists state in the <code>badtower-state</code> volume.</p>
 
           <h2 id="station-commands">Operate a station</h2>
-          <p>Use <code>npm run station -- &lt;command&gt;</code> with the options in the <a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/OPERATIONS.md">operations guide</a>.</p>
+          <p>Use <code>badtower &lt;command&gt;</code>, <code>npx badtower &lt;command&gt;</code> or <code>npm run station -- &lt;command&gt;</code> with the options in the <a href="https://github.com/Sublica/BadTower/blob/nightly/docs/OPERATIONS.md">operations guide</a>.</p>
           <dl>
             <dt>invite</dt><dd>Issue a mailbox invitation with a first-binding deadline.</dd>
             <dt>health</dt><dd>Check the station’s liveness endpoint.</dd>
