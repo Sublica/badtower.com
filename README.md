@@ -2,7 +2,7 @@
 
 Public product website for BadTower, a protocol-neutral communication Station
 that stays untrusted by design. This repository owns only the website. The source of truth
-for the TypeScript implementation is [BadTower.js](https://github.com/Sublica/BadTower.js).
+for the TypeScript implementation is [BadTower](https://github.com/Sublica/BadTower).
 Cloudflare Workers and self-hosted Docker run the same implementation.
 
 ## Current state

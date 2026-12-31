@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cordinary plugin — BadTower</title>
-    <meta name="description" content="BadTower.js serves Cordinary mailboxes and rooms over WebSockets alongside its native HTTP API.">
+    <meta name="description" content="BadTower serves Cordinary mailboxes and rooms over WebSockets alongside its native HTTP API.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://badtower.com/plugins/">
     <meta property="og:site_name" content="BadTower">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://badtower.com/plugins/">
     <meta property="og:title" content="Cordinary plugin — BadTower">
-    <meta property="og:description" content="BadTower.js serves Cordinary mailboxes and rooms over WebSockets alongside its native HTTP API.">
+    <meta property="og:description" content="BadTower serves Cordinary mailboxes and rooms over WebSockets alongside its native HTTP API.">
     <meta property="og:image" content="https://badtower.com/assets/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -51,7 +51,7 @@
         <a href="/plugins/" aria-current="page">Plugins</a>
         <a href="/status/">Status</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-source" href="https://github.com/Sublica/BadTower.js">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="nav-source" href="https://github.com/Sublica/BadTower">GitHub<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
       </nav>
     </header>
 
@@ -65,10 +65,10 @@
       <div>
         <article class="doc">
           <h1>Cordinary plugin</h1>
-          <p class="lede">The plugin connects Cordinary clients to BadTower.js over WebSockets. Native HTTP clients can use the station directly.</p>
+          <p class="lede">The plugin connects Cordinary clients to BadTower over WebSockets. Native HTTP clients can use the station directly.</p>
 
           <h2 id="the-external-process-model">How it fits</h2>
-          <p>The station app combines <code>station-core</code> and <code>plugin-cordinary</code> at build time. The plugin handles WebSocket upgrades, frame formats and connection state. The core manages admission, storage and capacity.</p>
+          <p>The station app combines <code>@badtower/station-core</code> and <code>@badtower/plugin-cordinary</code> at build time. The plugin handles WebSocket upgrades, frame formats and connection state. The core manages admission, storage and capacity.</p>
           <p>The native contract works independently. The core never discovers or loads plugins at runtime.</p>
 
           <h2 id="cordinary">Mailbox connections</h2>
@@ -81,7 +81,7 @@
 
           <h2 id="no-translation">Choosing a transport</h2>
           <p>Use the transport that bound the mailbox for recipient operations. The plugin does not translate messages between arbitrary protocols.</p>
-          <p><a href="https://github.com/Sublica/BadTower.js/blob/nightly/docs/API.md">Frame formats and API reference</a></p>
+          <p><a href="https://github.com/Sublica/BadTower/blob/nightly/docs/API.md">Frame formats and API reference</a></p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/run/"><span>Previous</span><strong>Run</strong></a>

@@ -74,12 +74,12 @@ def main():
             if fragment and destination and fragment not in destination.ids:
                 failures.append(f"{route}: missing fragment in {link}")
 
-    for link in ("/run/#badtower-js-on-workers", "/run/#docker"):
+    for link in ("/run/#badtower-on-workers", "/run/#docker"):
         if link not in pages["/"].links:
             failures.append(f"Home page is missing deployment guide {link}")
     for route, page in pages.items():
-        if "https://github.com/Sublica/BadTower.js" not in page.links:
-            failures.append(f"{route}: missing BadTower.js source link")
+        if "https://github.com/Sublica/BadTower" not in page.links:
+            failures.append(f"{route}: missing BadTower source link")
 
     if (SITE / "CNAME").read_text(encoding="utf-8").strip() != "badtower.com":
         failures.append("CNAME must contain only badtower.com")
